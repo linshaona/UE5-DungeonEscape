@@ -26,7 +26,7 @@ ALock::ALock()
 void ALock::BeginPlay()
 {
 	Super::BeginPlay();
-	
+	SetIsKeyPlaced(false);
 }
 
 // Called every frame
@@ -34,6 +34,7 @@ void ALock::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
+	
 }
 
 bool ALock::GetIsKeyPlaced()

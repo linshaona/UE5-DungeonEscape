@@ -39,12 +39,13 @@ private:
 	UPROPERTY(VisibleAnywhere)
 	UStaticMeshComponent* KeyItemMesh;
 
-	UPROPERTY(EditAnywhere)
-	FString KeyItemName;
 
 	UPROPERTY(VisibleAnywhere)
 	bool IsKeyPlaced = false;
 
+public:
+	UPROPERTY(EditAnywhere)
+	FString KeyItemName;
 public:
 	bool GetIsKeyPlaced();
 	void SetIsKeyPlaced(bool Value);

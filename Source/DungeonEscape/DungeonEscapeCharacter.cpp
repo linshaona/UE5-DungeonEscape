@@ -10,6 +10,9 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "DungeonEscape.h"
 
+#include "CollectableItem.h"
+#include "Lock.h"
+
 ADungeonEscapeCharacter::ADungeonEscapeCharacter()
 {
 	// Set size for collision capsule
@@ -71,8 +74,81 @@ void ADungeonEscapeCharacter::SetupPlayerInputComponent(UInputComponent* PlayerI
 
 void ADungeonEscapeCharacter::Interact()
 {
-	//UE_LOG(LogTemp, Display, TEXT("11"));
+	//UE_LOG(LogTemp, Display, TEXT("134"));
+	
+	FVector Start=FirstPersonCameraComponent->GetComponentLocation();
+	FVector End = Start + (FirstPersonCameraComponent->GetForwardVector() * MaxInteractionDistance);
+	
+	DrawDebugLine(GetWorld(), Start, End, FColor::Red, false, 5.0f);	
+
+	FCollisionShape InteractionSphere= FCollisionShape::MakeSphere(InteractionSphereRadius);
+
+	DrawDebugSphere(GetWorld(),End,InteractionSphereRadius,20,FColor::Blue,false,5.0f);
+
+	FHitResult HitResult;
+	bool HasHit = GetWorld()->SweepSingleByChannel(
+		HitResult,
+		Start,End,
+		FQuat::Identity, 
+		ECC_GameTraceChannel2,
+		InteractionSphere
+	);
+
+	if (HasHit)
+	{
+		AActor * HitActor = HitResult.GetActor();
+		/*UE_LOG(LogTemp, Display, TEXT("Shape trace hit actor %s"),
+			*HitActor->GetActorNameOrLabel());*/
+
+		if (HitActor->ActorHasTag("CollectableItem"))
+		{
+
+		
+
+			ACollectableItem* CollectableItem = Cast<ACollectableItem>(HitActor);
+
+			if (CollectableItem)
+			{
+				ItemList.Add(CollectableItem->ItemName);
+				CollectableItem->Destroy();
+			}
+		}
+		else if (HitActor->ActorHasTag("Lock"))
+		{
+			ALock* LockActor = Cast<ALock>(HitActor);
+
+			if (LockActor)
+			{
+				int32 ItemsRemoved = ItemList.RemoveSingle(
+					LockActor->KeyItemName
+				);
+				if (!LockActor->GetIsKeyPlaced())
+				{
+					if (ItemsRemoved)
+					{
+						LockActor->SetIsKeyPlaced(true);
+						UE_LOG(LogTemp, Display, TEXT("Unlock Sussesful!"));
+					}
+					else
+					{
+						UE_LOG(LogTemp, Display, TEXT("Key item not in inventory"));
+					}
+				}
+			}
+			else
+			{
+				ItemList.Add(LockActor->KeyItemName);
+				LockActor->SetIsKeyPlaced(false);
+			}
+		
+		}
+	}
+	else
+	{
+		UE_LOG(LogTemp, Display, TEXT("No actor hit"));
+	}
 }
+
 
 
 void ADungeonEscapeCharacter::MoveInput(const FInputActionValue& Value)

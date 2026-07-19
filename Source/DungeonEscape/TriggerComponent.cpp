@@ -79,7 +79,7 @@ void UTriggerComponent::Trigger(bool NewTriggerValue)
 	}
 	else
 	{
-		UE_LOG(LogTemp, Display, TEXT("%s doesn't have a Mover to trigger"),
-			*GetOwner()->GetActorNameOrLabel());
+		/*UE_LOG(LogTemp, Display, TEXT("%s doesn't have a Mover to trigger"),
+			*GetOwner()->GetActorNameOrLabel());*/
 	}
 }

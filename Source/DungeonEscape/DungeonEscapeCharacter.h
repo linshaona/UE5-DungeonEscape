@@ -51,6 +51,9 @@ protected:
 
 	UPROPERTY(EditAnywhere, Category = "Input")
 	class UInputAction* InteractAction;
+
+	UPROPERTY(VisibleAnywhere)
+	TArray<FString> ItemList;
 	
 public:
 	ADungeonEscapeCharacter();
@@ -94,5 +97,13 @@ public:
 	UCameraComponent* GetFirstPersonCameraComponent() const { return FirstPersonCameraComponent; }
 
 	void Interact();
+
+private:
+
+	UPROPERTY(EditAnywhere)
+	float MaxInteractionDistance = 300.0f;
+
+	UPROPERTY(EditAnywhere)
+	float InteractionSphereRadius = 30.0f;
 };
 
